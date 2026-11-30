@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>জার্মান ৯০ দিনের রুটিন</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f5f3ee;--card:#fff;--ink:#1a1d24;--mute:#5d6470;--line:#dcd8cf;--gold:#e8a800;--red:#c8372d;--blk:#1a1d24;--done:#2e7d4f;--now:#fff4cf}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14161b;--card:#1d2027;--ink:#eceae4;--mute:#a1a6b0;--line:#323641;--now:#3a3213;--done:#5bc184}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#14161b;--card:#1d2027;--ink:#eceae4;--mute:#a1a6b0;--line:#323641;--now:#3a3213;--done:#5bc184}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind Siliguri','Noto Sans Bengali','Segoe UI',sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding:14px 14px 40px}
+.flag{height:8px;background:linear-gradient(var(--blk) 0 33.3%,var(--red) 33.3% 66.6%,var(--gold) 66.6%);border-radius:4px;margin-bottom:14px}
+h1{font-size:1.5rem;margin:0 0 2px}
+.sub{color:var(--mute);margin:0 0 14px}
+.top{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.big{font-size:2.2rem;font-weight:700;line-height:1.1}
+.bar{height:8px;background:var(--line);border-radius:4px;margin:10px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold)}
+.wk{font-weight:600}.lv{display:inline-block;background:var(--ink);color:var(--bg);border-radius:4px;padding:0 7px;font-size:.85rem;margin-right:6px}
+.next{background:var(--now);border-left:5px solid var(--gold);padding:10px 12px;border-radius:6px;margin-bottom:14px}
+.next b{font-size:1.1rem}
+h2{font-size:1.15rem;margin:20px 0 8px}
+.tl{list-style:none;margin:0;padding:0;border-left:3px solid var(--line);margin-left:8px}
+.tl li{position:relative;padding:8px 10px 8px 16px;margin-left:0}
+.tl li::before{content:"";position:absolute;left:-9px;top:15px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:3px solid var(--line)}
+.tl li.study::before{border-color:var(--gold)}
+.tl li.now{background:var(--now);border-radius:6px}.tl li.now::before{background:var(--gold);border-color:var(--gold)}
+.tl li.done::before{background:var(--done);border-color:var(--done)}
+.tl li.done .t{text-decoration:line-through;color:var(--mute)}
+.row{display:flex;gap:10px;align-items:flex-start}
+.tm{font-weight:700;min-width:54px}.t{font-weight:600}.d{color:var(--mute);font-size:.92rem}
+input[type=checkbox]{width:22px;height:22px;margin:3px 0 0 auto;flex:none;accent-color:var(--done)}
+.row>div{flex:1}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:600}
+details p{margin:6px 0 2px;color:var(--mute)}
+.cur{border-color:var(--gold);border-width:2px}
+label.s{display:block;color:var(--mute);margin-top:18px}
+input[type=date]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+.note{color:var(--mute);font-size:.9rem;margin-top:14px}
+</style></head><body><div class="wrap">
+<div class="flag"></div>
+<h1>জার্মান ৯০ দিনের রুটিন</h1>
+<p class="sub">A1 ও A2 — ৩ মাসে, প্রতিদিন সকাল থেকে রাত পর্যন্ত</p>
+<div class="top"><div class="big" id="day">–</div><div class="bar"><i id="pb" style="width:0"></i></div><div class="wk" id="wk"></div></div>
+<div class="next" id="next"></div>
+<h2>আজকের সময়সূচি</h2>
+<ul class="tl" id="tl"></ul>
+<h2>১৩ সপ্তাহের পাঠ্যক্রম</h2>
+<div id="weeks"></div>
+<label class="s">শুরুর তারিখ <input type="date" id="sd"></label>
+<p class="note">অ্যাপ প্রতিটি কাজের সময়ে নিজেই অ্যালার্ম নোটিফিকেশন দেবে। ফোনের Settings-এ এই অ্যাপের Notification ও Alarms অনুমতি এবং ব্যাটারি “Unrestricted” রাখুন।</p>
+</div>
+<script>
+var R=[["06:30", "ঘুম থেকে ওঠা", "মুখ ধুয়ে পানি খান। আজকের লক্ষ্য একবার পড়ে নিন।", 15], ["06:45", "ফ্রেশ ও হালকা ব্যায়াম", "১৫–২০ মিনিট হাঁটা বা স্ট্রেচিং।", 30], ["07:15", "সকালের নাস্তা", "ধীরে খান, ফোন দূরে রাখুন।", 45], ["08:00", "গেম খেলা", "১ ঘণ্টা মন খুলে খেলুন। সময় শেষে গেম বন্ধ।", 60], ["09:00", "গোসল ও প্রস্তুতি", "পড়ার টেবিল গুছিয়ে নিন, খাতা-কলম প্রস্তুত।", 30], ["09:30", "পড়া ১: নতুন পাঠ ও ব্যাকরণ", "আজকের টপিক পড়ুন, উদাহরণ জোরে বলুন, ১০টি বাক্য লিখুন।", 75], ["10:45", "বিরতি", "পানি খান, জানালার কাছে দাঁড়ান।", 15], ["11:00", "পড়া ২: শব্দভান্ডার", "Anki রিভিশন ও ২০টি নতুন শব্দ (article সহ)।", 45], ["11:45", "পড়া ৩: লেখা (Schreiben)", "৫–৮ লাইনের ডায়েরি বা ইমেইল লিখুন।", 30], ["12:15", "নিজের সময়", "বিশ্রাম বা অন্য কাজ।", 45], ["13:00", "দুপুরের খাবার", "", 60], ["14:00", "বিশ্রাম", "হালকা ঘুম বা শুয়ে থাকা (সর্বোচ্চ ১ ঘণ্টা)।", 60], ["15:00", "পড়া ৪: শোনা (Hören)", "DW Nicos Weg বা Easy German শুনুন, বাক্য পুনরাবৃত্তি করুন।", 45], ["15:45", "বিরতি ও হাঁটা", "বাইরে একটু হাঁটুন।", 45], ["16:30", "পড়া ৫: বলা (Sprechen)", "নিজের গলা রেকর্ড করুন: পরিচয়, দিনের কাজ, আজকের টপিক।", 30], ["17:00", "খেলাধুলা / ফ্রি টাইম", "বন্ধু, খেলা বা শখ।", 150], ["19:30", "রাতের খাবার", "", 45], ["20:15", "পড়া ৬: রিভিশন", "আজকের সব শব্দ ও ব্যাকরণ একবার দেখুন, ভুলগুলো খাতায় টুকুন।", 40], ["21:00", "পরিবার / বিশ্রাম", "", 60], ["22:00", "আগামীকালের প্ল্যান", "কাল কী পড়বেন লিখে রাখুন, টেবিল গুছান।", 15], ["22:30", "ঘুমাতে যান", "ফোন রেখে ঘুম। ৮ ঘণ্টা ঘুম জরুরি।", 0]],W=[["A1", "উচ্চারণ ও বর্ণমালা, অভিবাদন, নিজের পরিচয়, সংখ্যা ০–১০০"], ["A1", "sein/haben, ich-du-er…, নিয়মিত ক্রিয়া, der/die/das, Plural"], ["A1", "Nominativ ও Akkusativ, kein/nicht, mein/dein, পরিবার ও খাবার"], ["A1", "বাক্য গঠন (Verb 2), W-Fragen, Modalverben, সময় বলা, বার ও মাস"], ["A1", "trennbare Verben, Imperativ, কেনাকাটা, দিক নির্দেশ, দৈনন্দিন রুটিন"], ["A1", "A1 রিভিশন ও Start Deutsch 1 মক টেস্ট, দুর্বল অংশ ঠিক করা"], ["A2", "Dativ, Personalpronomen (mir/dir/ihm), Dativ-Verben ও Präpositionen"], ["A2", "Wechselpräpositionen (wo/wohin), liegen/legen, stehen/stellen"], ["A2", "Perfekt: Partizip II, haben/sein, গুরুত্বপূর্ণ অনিয়মিত ক্রিয়া"], ["A2", "Präteritum (war/hatte/Modal), weil/dass/wenn/ob, deshalb/trotzdem"], ["A2", "reflexive Verben, Komparativ/Superlativ, Adjektivendungen"], ["A2", "ডাক্তার/ভ্রমণ/ভাড়া, ইমেইল লেখা, Hören ও Sprechen নিবিড় অনুশীলন"], ["A2", "A2 রিভিশন, পূর্ণ মক টেস্ট (৪ দক্ষতা), দুর্বল অংশ ও চূড়ান্ত প্রস্তুতি"]],KEY="de90";
+function ld(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function sv(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+var S=ld();if(!S.start)S.start="2026-12-01";if(!S.done)S.done={};
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+var bn="০১২৩৪৫৬৭৮৯";function b(n){return String(n).replace(/\d/g,function(c){return bn[c]})}
+function mins(t){var p=t.split(":");return +p[0]*60+ +p[1]}
+function render(){
+  var now=new Date(),today=iso(now),st=new Date(S.start+"T00:00:00");
+  var day=Math.floor((new Date(today+"T00:00:00")-st)/864e5)+1,wk=Math.min(13,Math.max(1,Math.ceil(day/7)));
+  var el=document.getElementById("day"),w=W[wk-1];
+  if(day<1){el.textContent="শুরু হবে "+b(1-day)+" দিন পরে";document.getElementById("pb").style.width="0";wk=1;w=W[0]}
+  else if(day>90){el.textContent="৯০ দিন সম্পূর্ণ! অভিনন্দন";document.getElementById("pb").style.width="100%";}
+  else{el.textContent="দিন "+b(day)+" / ৯০";document.getElementById("pb").style.width=(day/90*100)+"%"}
+  document.getElementById("wk").innerHTML='<span class="lv">'+w[0]+'</span>সপ্তাহ '+b(wk)+': '+w[1];
+  var nm=now.getHours()*60+now.getMinutes(),cur=-1;
+  R.forEach(function(r,i){if(mins(r[0])<=nm)cur=i});
+  var dn=S.done[today]||[];
+  var tl=document.getElementById("tl");tl.innerHTML="";
+  R.forEach(function(r,i){
+    var li=document.createElement("li"),study=r[1].indexOf("পড়া")==0;
+    li.className=(study?"study ":"")+(i==cur?"now ":"")+(dn.indexOf(i)>-1?"done":"");
+    li.innerHTML='<div class="row"><span class="tm">'+b(r[0])+'</span><div><div class="t">'+r[1]+'</div>'+(r[2]?'<div class="d">'+r[2]+'</div>':'')+'</div><input type="checkbox" aria-label="সম্পন্ন"'+(dn.indexOf(i)>-1?" checked":"")+'></div>';
+    li.querySelector("input").onchange=function(e){var a=S.done[today]||[];a=a.filter(function(x){return x!=i});if(e.target.checked)a.push(i);S.done[today]=a;sv(S);render()};
+    tl.appendChild(li)});
+  var nx=document.getElementById("next"),n=cur+1<R.length?R[cur+1]:null,c=cur>=0?R[cur]:null;
+  nx.innerHTML=c?('এখন: <b>'+c[1]+'</b>'+(n?'<br><span class="d">পরের কাজ '+b(n[0])+' — '+n[1]+'</span>':'')):('এখন ঘুমের সময়। সকাল '+b(R[0][0])+'-এ উঠতে হবে।');
+  var wd=document.getElementById("weeks");if(wd.dataset.w==String(wk)&&wd.children.length)return;wd.dataset.w=wk;wd.innerHTML="";
+  W.forEach(function(x,i){var d=document.createElement("details");if(i+1==wk)d.className="cur";
+    d.innerHTML='<summary><span class="lv">'+x[0]+'</span>সপ্তাহ '+b(i+1)+'</summary><p>'+x[1]+'</p>';wd.appendChild(d)});
+}
+var sd=document.getElementById("sd");sd.value=S.start;
+sd.onchange=function(){if(sd.value){S.start=sd.value;sv(S);try{Android.setStart(S.start)}catch(e){}render()}};try{Android.setStart(S.start)}catch(e){}
+render();setInterval(render,30000);
+</script></body></html>
