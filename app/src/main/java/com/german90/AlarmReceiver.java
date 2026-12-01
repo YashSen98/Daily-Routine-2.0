@@ -9,26 +9,29 @@ import android.content.Context;
 import android.content.Intent;
 import android.media.AudioAttributes;
 import android.media.RingtoneManager;
-import java.util.Calendar;
+import org.json.JSONObject;
 
 public class AlarmReceiver extends BroadcastReceiver {
     static final String CH = "routine";
 
     @Override
     public void onReceive(Context c, Intent in) {
-        int i = in.getIntExtra("i", 0);
-        if (i < 0 || i >= Data.R.length) return;
-        String title = Data.R[i][1];
-        String body = Data.R[i][2];
-        if (i == Data.WEEK_ITEM) {
+        int id = in.getIntExtra("i", -1);
+        if (!Scheduler.alarmOn(c)) return;               // সব অ্যালার্ম বন্ধ থাকলে কিছু হবে না
+        JSONObject t = Scheduler.find(c, id);
+        if (t == null || !t.optBoolean("on", true)) return; // কাজ মুছে গেছে বা এর অ্যালার্ম বন্ধ
+
+        String title = t.optString("title", "");
+        String body = t.optString("desc", "");
+        if (t.optBoolean("wk")) {
             long days = (System.currentTimeMillis() - Scheduler.startCal(c).getTimeInMillis()) / 86400000L + 1;
             if (days >= 1) {
                 int wk = (int) Math.min(13, Math.max(1, (days + 6) / 7));
                 body = "সপ্তাহ " + wk + " (" + Data.W[wk - 1][0] + "): " + Data.W[wk - 1][1] + "\n" + body;
             }
         }
-        show(c, i, title, body);
-        Scheduler.scheduleOne(c, i);
+        show(c, id, title, body);
+        Scheduler.scheduleOne(c, t);
     }
 
     static void show(Context c, int id, String title, String body) {

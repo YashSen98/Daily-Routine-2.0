@@ -53,9 +53,10 @@ public class MainActivity extends Activity {
     }
 
     class Bridge {
+        // json = {"start":"2026-12-01","alarm":true,"tasks":[{id,time,title,desc,on,wk},...]}
         @JavascriptInterface
-        public void setStart(String s) {
-            Scheduler.setStart(MainActivity.this, s);
+        public void sync(String json) {
+            Scheduler.sync(MainActivity.this, json);
         }
     }
 }
