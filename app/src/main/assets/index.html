@@ -30,10 +30,12 @@ h2{font-size:1.15rem;margin:20px 0 8px}
 .tl li.now{background:var(--now);border-radius:6px}.tl li.now::before{background:var(--gold);border-color:var(--gold)}
 .tl li.done::before{background:var(--done);border-color:var(--done)}
 .tl li.done .t{text-decoration:line-through;color:var(--mute)}
-.row{display:flex;gap:10px;align-items:flex-start}
-.tm{font-weight:700;min-width:54px}.t{font-weight:600}.d{color:var(--mute);font-size:.92rem}
-input[type=checkbox]{width:22px;height:22px;margin:3px 0 0 auto;flex:none;accent-color:var(--done)}
-.row>div{flex:1}
+.tl li.mute .tm,.tl li.mute .t{opacity:.55}
+.row{display:flex;gap:8px;align-items:flex-start}
+.tm{font-weight:700;min-width:54px}.t{font-weight:600;word-break:break-word}.d{color:var(--mute);font-size:.92rem;word-break:break-word}
+input[type=checkbox]{width:22px;height:22px;margin:3px 0 0 4px;flex:none;accent-color:var(--done)}
+.row>div{flex:1;min-width:0}
+.ib{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;width:34px;height:34px;font-size:1rem;padding:0;cursor:pointer}
 details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:8px}
 summary{cursor:pointer;font-weight:600}
 details p{margin:6px 0 2px;color:var(--mute)}
@@ -41,52 +43,162 @@ details p{margin:6px 0 2px;color:var(--mute)}
 label.s{display:block;color:var(--mute);margin-top:18px}
 input[type=date]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
 .note{color:var(--mute);font-size:.9rem;margin-top:14px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:#1a1d24}
+.btn.dng{color:var(--red);border-color:var(--red)}
+.alr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.alr b{font-size:1.05rem}
+.sw{font:inherit;font-weight:700;border:0;border-radius:20px;padding:8px 16px;cursor:pointer;background:var(--done);color:#fff}
+.sw.off{background:var(--mute)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.ov[hidden]{display:none}
+.dlg{background:var(--card);color:var(--ink);border-radius:12px;padding:16px;width:100%;max-width:420px;max-height:90%;overflow:auto}
+.dlg h3{margin:0 0 10px}
+.dlg label{display:block;margin-top:10px;color:var(--mute);font-size:.92rem}
+.dlg input[type=text],.dlg input[type=time]{display:block;width:100%;font:inherit;padding:8px 10px;margin-top:3px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.dlg label.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:1rem}
+.dlg label.chk input{margin:0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.err{color:var(--red);font-size:.9rem;margin-top:8px;min-height:1.2em}
 </style></head><body><div class="wrap">
 <div class="flag"></div>
 <h1>জার্মান ৯০ দিনের রুটিন</h1>
 <p class="sub">A1 ও A2 — ৩ মাসে, প্রতিদিন সকাল থেকে রাত পর্যন্ত</p>
-<div class="top"><div class="big" id="day">–</div><div class="bar"><i id="pb" style="width:0"></i></div><div class="wk" id="wk"></div></div>
+<div class="top"><div class="big" id="day">–</div><div class="bar"><i id="pb" style="width:0"></i></div><div class="wk" id="wk"></div>
+<div class="alr"><div><b>অ্যালার্ম</b><div class="d" id="alst"></div></div><button class="sw" id="al"></button></div></div>
 <div class="next" id="next"></div>
 <h2>আজকের সময়সূচি</h2>
 <ul class="tl" id="tl"></ul>
+<div class="acts"><button class="btn pri" id="add">+ নতুন কাজ যোগ করুন</button><button class="btn" id="rst">ডিফল্ট রুটিনে ফিরুন</button></div>
 <h2>১৩ সপ্তাহের পাঠ্যক্রম</h2>
 <div id="weeks"></div>
 <label class="s">শুরুর তারিখ <input type="date" id="sd"></label>
-<p class="note">অ্যাপ প্রতিটি কাজের সময়ে নিজেই অ্যালার্ম নোটিফিকেশন দেবে। ফোনের Settings-এ এই অ্যাপের Notification ও Alarms অনুমতি এবং ব্যাটারি “Unrestricted” রাখুন।</p>
+<p class="note">প্রতিটি কাজের পাশের ✏️ চেপে সময়, নাম ও বিবরণ বদলাতে বা মুছতে পারবেন। 🔔/🔕 চেপে শুধু ওই কাজের অ্যালার্ম চালু/বন্ধ করুন, আর ওপরের বোতামে সব অ্যালার্ম একসাথে বন্ধ করুন। ফোনের Settings-এ এই অ্যাপের Notification ও Alarms অনুমতি এবং ব্যাটারি “Unrestricted” রাখুন।</p>
 </div>
+
+<div class="ov" id="ov" hidden><div class="dlg">
+<h3 id="dt"></h3>
+<label>সময় <input type="time" id="ft"></label>
+<label>কাজের নাম <input type="text" id="fn" maxlength="80"></label>
+<label>বিবরণ (ঐচ্ছিক) <input type="text" id="fd" maxlength="200"></label>
+<label class="chk"><input type="checkbox" id="fa"> এই কাজের অ্যালার্ম চালু</label>
+<div class="err" id="fe"></div>
+<div class="btns"><button class="btn pri" id="fs">সংরক্ষণ</button><button class="btn" id="fx">বাতিল</button><button class="btn dng" id="fdel">মুছুন</button></div>
+</div></div>
+
 <script>
-var R=[["06:30", "ঘুম থেকে ওঠা", "মুখ ধুয়ে পানি খান। আজকের লক্ষ্য একবার পড়ে নিন।", 15], ["06:45", "ফ্রেশ ও হালকা ব্যায়াম", "১৫–২০ মিনিট হাঁটা বা স্ট্রেচিং।", 30], ["07:15", "সকালের নাস্তা", "ধীরে খান, ফোন দূরে রাখুন।", 45], ["08:00", "গেম খেলা", "১ ঘণ্টা মন খুলে খেলুন। সময় শেষে গেম বন্ধ।", 60], ["09:00", "গোসল ও প্রস্তুতি", "পড়ার টেবিল গুছিয়ে নিন, খাতা-কলম প্রস্তুত।", 30], ["09:30", "পড়া ১: নতুন পাঠ ও ব্যাকরণ", "আজকের টপিক পড়ুন, উদাহরণ জোরে বলুন, ১০টি বাক্য লিখুন।", 75], ["10:45", "বিরতি", "পানি খান, জানালার কাছে দাঁড়ান।", 15], ["11:00", "পড়া ২: শব্দভান্ডার", "Anki রিভিশন ও ২০টি নতুন শব্দ (article সহ)।", 45], ["11:45", "পড়া ৩: লেখা (Schreiben)", "৫–৮ লাইনের ডায়েরি বা ইমেইল লিখুন।", 30], ["12:15", "নিজের সময়", "বিশ্রাম বা অন্য কাজ।", 45], ["13:00", "দুপুরের খাবার", "", 60], ["14:00", "বিশ্রাম", "হালকা ঘুম বা শুয়ে থাকা (সর্বোচ্চ ১ ঘণ্টা)।", 60], ["15:00", "পড়া ৪: শোনা (Hören)", "DW Nicos Weg বা Easy German শুনুন, বাক্য পুনরাবৃত্তি করুন।", 45], ["15:45", "বিরতি ও হাঁটা", "বাইরে একটু হাঁটুন।", 45], ["16:30", "পড়া ৫: বলা (Sprechen)", "নিজের গলা রেকর্ড করুন: পরিচয়, দিনের কাজ, আজকের টপিক।", 30], ["17:00", "খেলাধুলা / ফ্রি টাইম", "বন্ধু, খেলা বা শখ।", 150], ["19:30", "রাতের খাবার", "", 45], ["20:15", "পড়া ৬: রিভিশন", "আজকের সব শব্দ ও ব্যাকরণ একবার দেখুন, ভুলগুলো খাতায় টুকুন।", 40], ["21:00", "পরিবার / বিশ্রাম", "", 60], ["22:00", "আগামীকালের প্ল্যান", "কাল কী পড়বেন লিখে রাখুন, টেবিল গুছান।", 15], ["22:30", "ঘুমাতে যান", "ফোন রেখে ঘুম। ৮ ঘণ্টা ঘুম জরুরি।", 0]],W=[["A1", "উচ্চারণ ও বর্ণমালা, অভিবাদন, নিজের পরিচয়, সংখ্যা ০–১০০"], ["A1", "sein/haben, ich-du-er…, নিয়মিত ক্রিয়া, der/die/das, Plural"], ["A1", "Nominativ ও Akkusativ, kein/nicht, mein/dein, পরিবার ও খাবার"], ["A1", "বাক্য গঠন (Verb 2), W-Fragen, Modalverben, সময় বলা, বার ও মাস"], ["A1", "trennbare Verben, Imperativ, কেনাকাটা, দিক নির্দেশ, দৈনন্দিন রুটিন"], ["A1", "A1 রিভিশন ও Start Deutsch 1 মক টেস্ট, দুর্বল অংশ ঠিক করা"], ["A2", "Dativ, Personalpronomen (mir/dir/ihm), Dativ-Verben ও Präpositionen"], ["A2", "Wechselpräpositionen (wo/wohin), liegen/legen, stehen/stellen"], ["A2", "Perfekt: Partizip II, haben/sein, গুরুত্বপূর্ণ অনিয়মিত ক্রিয়া"], ["A2", "Präteritum (war/hatte/Modal), weil/dass/wenn/ob, deshalb/trotzdem"], ["A2", "reflexive Verben, Komparativ/Superlativ, Adjektivendungen"], ["A2", "ডাক্তার/ভ্রমণ/ভাড়া, ইমেইল লেখা, Hören ও Sprechen নিবিড় অনুশীলন"], ["A2", "A2 রিভিশন, পূর্ণ মক টেস্ট (৪ দক্ষতা), দুর্বল অংশ ও চূড়ান্ত প্রস্তুতি"]],KEY="de90";
+var D=[["06:30","ঘুম থেকে ওঠা","মুখ ধুয়ে পানি খান। আজকের লক্ষ্য একবার পড়ে নিন।"],["06:45","ফ্রেশ ও হালকা ব্যায়াম","১৫–২০ মিনিট হাঁটা বা স্ট্রেচিং।"],["07:15","সকালের নাস্তা","ধীরে খান, ফোন দূরে রাখুন।"],["08:00","গেম খেলা","১ ঘণ্টা মন খুলে খেলুন। সময় শেষে গেম বন্ধ।"],["09:00","গোসল ও প্রস্তুতি","পড়ার টেবিল গুছিয়ে নিন, খাতা-কলম প্রস্তুত।"],["09:30","পড়া ১: নতুন পাঠ ও ব্যাকরণ","আজকের টপিক পড়ুন, উদাহরণ জোরে বলুন, ১০টি বাক্য লিখুন।"],["10:45","বিরতি","পানি খান, জানালার কাছে দাঁড়ান।"],["11:00","পড়া ২: শব্দভান্ডার","Anki রিভিশন ও ২০টি নতুন শব্দ (article সহ)।"],["11:45","পড়া ৩: লেখা (Schreiben)","৫–৮ লাইনের ডায়েরি বা ইমেইল লিখুন।"],["12:15","নিজের সময়","বিশ্রাম বা অন্য কাজ।"],["13:00","দুপুরের খাবার",""],["14:00","বিশ্রাম","হালকা ঘুম বা শুয়ে থাকা (সর্বোচ্চ ১ ঘণ্টা)।"],["15:00","পড়া ৪: শোনা (Hören)","DW Nicos Weg বা Easy German শুনুন, বাক্য পুনরাবৃত্তি করুন।"],["15:45","বিরতি ও হাঁটা","বাইরে একটু হাঁটুন।"],["16:30","পড়া ৫: বলা (Sprechen)","নিজের গলা রেকর্ড করুন: পরিচয়, দিনের কাজ, আজকের টপিক।"],["17:00","খেলাধুলা / ফ্রি টাইম","বন্ধু, খেলা বা শখ।"],["19:30","রাতের খাবার",""],["20:15","পড়া ৬: রিভিশন","আজকের সব শব্দ ও ব্যাকরণ একবার দেখুন, ভুলগুলো খাতায় টুকুন।"],["21:00","পরিবার / বিশ্রাম",""],["22:00","আগামীকালের প্ল্যান","কাল কী পড়বেন লিখে রাখুন, টেবিল গুছান।"],["22:30","ঘুমাতে যান","ফোন রেখে ঘুম। ৮ ঘণ্টা ঘুম জরুরি।"]],
+W=[["A1","উচ্চারণ ও বর্ণমালা, অভিবাদন, নিজের পরিচয়, সংখ্যা ০–১০০"],["A1","sein/haben, ich-du-er…, নিয়মিত ক্রিয়া, der/die/das, Plural"],["A1","Nominativ ও Akkusativ, kein/nicht, mein/dein, পরিবার ও খাবার"],["A1","বাক্য গঠন (Verb 2), W-Fragen, Modalverben, সময় বলা, বার ও মাস"],["A1","trennbare Verben, Imperativ, কেনাকাটা, দিক নির্দেশ, দৈনন্দিন রুটিন"],["A1","A1 রিভিশন ও Start Deutsch 1 মক টেস্ট, দুর্বল অংশ ঠিক করা"],["A2","Dativ, Personalpronomen (mir/dir/ihm), Dativ-Verben ও Präpositionen"],["A2","Wechselpräpositionen (wo/wohin), liegen/legen, stehen/stellen"],["A2","Perfekt: Partizip II, haben/sein, গুরুত্বপূর্ণ অনিয়মিত ক্রিয়া"],["A2","Präteritum (war/hatte/Modal), weil/dass/wenn/ob, deshalb/trotzdem"],["A2","reflexive Verben, Komparativ/Superlativ, Adjektivendungen"],["A2","ডাক্তার/ভ্রমণ/ভাড়া, ইমেইল লেখা, Hören ও Sprechen নিবিড় অনুশীলন"],["A2","A2 রিভিশন, পূর্ণ মক টেস্ট (৪ দক্ষতা), দুর্বল অংশ ও চূড়ান্ত প্রস্তুতি"]],KEY="de90";
+
+function defTasks(){return D.map(function(r,i){return{id:i,time:r[0],title:r[1],desc:r[2],on:true,wk:i==5}})}
 function ld(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
-function sv(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
-var S=ld();if(!S.start)S.start="2026-12-01";if(!S.done)S.done={};
+function sv(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function push(){try{Android.sync(JSON.stringify({start:S.start,alarm:S.alarm!==false,tasks:S.tasks}))}catch(e){}}
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 var bn="০১২৩৪৫৬৭৮৯";function b(n){return String(n).replace(/\d/g,function(c){return bn[c]})}
-function mins(t){var p=t.split(":");return +p[0]*60+ +p[1]}
+function mins(t){var p=String(t).split(":");return +p[0]*60+ +p[1]}
+function sortT(){S.tasks.sort(function(a,c){return mins(a.time)-mins(c.time)})}
+function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function $(id){return document.getElementById(id)}
+
+var S=ld();
+if(!S.start)S.start="2026-12-01";
+if(!S.done)S.done={};
+if(S.alarm===undefined)S.alarm=true;
+if(!S.tasks||!S.tasks.length&&!S.custom){S.tasks=defTasks()}
+sortT();
+
 function render(){
   var now=new Date(),today=iso(now),st=new Date(S.start+"T00:00:00");
   var day=Math.floor((new Date(today+"T00:00:00")-st)/864e5)+1,wk=Math.min(13,Math.max(1,Math.ceil(day/7)));
-  var el=document.getElementById("day"),w=W[wk-1];
-  if(day<1){el.textContent="শুরু হবে "+b(1-day)+" দিন পরে";document.getElementById("pb").style.width="0";wk=1;w=W[0]}
-  else if(day>90){el.textContent="৯০ দিন সম্পূর্ণ! অভিনন্দন";document.getElementById("pb").style.width="100%";}
-  else{el.textContent="দিন "+b(day)+" / ৯০";document.getElementById("pb").style.width=(day/90*100)+"%"}
-  document.getElementById("wk").innerHTML='<span class="lv">'+w[0]+'</span>সপ্তাহ '+b(wk)+': '+w[1];
-  var nm=now.getHours()*60+now.getMinutes(),cur=-1;
-  R.forEach(function(r,i){if(mins(r[0])<=nm)cur=i});
+  var el=$("day"),w=W[wk-1];
+  if(day<1){el.textContent="শুরু হবে "+b(1-day)+" দিন পরে";$("pb").style.width="0";wk=1;w=W[0]}
+  else if(day>90){el.textContent="৯০ দিন সম্পূর্ণ! অভিনন্দন";$("pb").style.width="100%"}
+  else{el.textContent="দিন "+b(day)+" / ৯০";$("pb").style.width=(day/90*100)+"%"}
+  $("wk").innerHTML='<span class="lv">'+w[0]+'</span>সপ্তাহ '+b(wk)+': '+w[1];
+
+  var al=$("al");al.textContent=S.alarm?"🔔 চালু":"🔕 বন্ধ";al.className="sw"+(S.alarm?"":" off");
+  $("alst").textContent=S.alarm?"সব কাজের অ্যালার্ম চালু আছে":"সব অ্যালার্ম বন্ধ আছে";
+
+  var T=S.tasks,nm=now.getHours()*60+now.getMinutes(),cur=-1;
+  T.forEach(function(r,i){if(mins(r.time)<=nm)cur=i});
   var dn=S.done[today]||[];
-  var tl=document.getElementById("tl");tl.innerHTML="";
-  R.forEach(function(r,i){
-    var li=document.createElement("li"),study=r[1].indexOf("পড়া")==0;
-    li.className=(study?"study ":"")+(i==cur?"now ":"")+(dn.indexOf(i)>-1?"done":"");
-    li.innerHTML='<div class="row"><span class="tm">'+b(r[0])+'</span><div><div class="t">'+r[1]+'</div>'+(r[2]?'<div class="d">'+r[2]+'</div>':'')+'</div><input type="checkbox" aria-label="সম্পন্ন"'+(dn.indexOf(i)>-1?" checked":"")+'></div>';
-    li.querySelector("input").onchange=function(e){var a=S.done[today]||[];a=a.filter(function(x){return x!=i});if(e.target.checked)a.push(i);S.done[today]=a;sv(S);render()};
-    tl.appendChild(li)});
-  var nx=document.getElementById("next"),n=cur+1<R.length?R[cur+1]:null,c=cur>=0?R[cur]:null;
-  nx.innerHTML=c?('এখন: <b>'+c[1]+'</b>'+(n?'<br><span class="d">পরের কাজ '+b(n[0])+' — '+n[1]+'</span>':'')):('এখন ঘুমের সময়। সকাল '+b(R[0][0])+'-এ উঠতে হবে।');
-  var wd=document.getElementById("weeks");if(wd.dataset.w==String(wk)&&wd.children.length)return;wd.dataset.w=wk;wd.innerHTML="";
+  var tl=$("tl");tl.innerHTML="";
+  if(!T.length){var em=mk("li","d","কোনো কাজ নেই। নিচের বোতামে নতুন কাজ যোগ করুন।");tl.appendChild(em)}
+  T.forEach(function(r,i){
+    var isd=dn.indexOf(r.id)>-1,study=r.title.indexOf("পড়া")==0,off=!S.alarm||r.on===false;
+    var li=mk("li");
+    li.className=(study?"study ":"")+(i==cur?"now ":"")+(isd?"done ":"")+(off?"mute":"");
+    var row=mk("div","row");
+    row.appendChild(mk("span","tm",b(r.time)));
+    var mid=mk("div");mid.appendChild(mk("div","t",r.title));
+    if(r.desc)mid.appendChild(mk("div","d",r.desc));
+    row.appendChild(mid);
+    var bell=mk("button","ib",r.on===false?"🔕":"🔔");bell.setAttribute("aria-label","এই কাজের অ্যালার্ম");
+    bell.onclick=function(){r.on=(r.on===false);sv();push();render()};
+    var ed=mk("button","ib","✏️");ed.setAttribute("aria-label","সম্পাদনা");
+    ed.onclick=function(){openDlg(r)};
+    var cb=mk("input");cb.type="checkbox";cb.checked=isd;cb.setAttribute("aria-label","সম্পন্ন");
+    cb.onchange=function(e){var a=(S.done[today]||[]).filter(function(x){return x!=r.id});if(e.target.checked)a.push(r.id);S.done[today]=a;sv();render()};
+    row.appendChild(bell);row.appendChild(ed);row.appendChild(cb);
+    li.appendChild(row);tl.appendChild(li)});
+
+  var nx=$("next"),n=cur+1<T.length?T[cur+1]:null,c=cur>=0?T[cur]:null;
+  nx.innerHTML="";
+  if(c){nx.appendChild(document.createTextNode("এখন: "));nx.appendChild(mk("b",null,c.title));
+    if(n){nx.appendChild(mk("br"));nx.appendChild(mk("span","d","পরের কাজ "+b(n.time)+" — "+n.title))}}
+  else if(T.length){nx.textContent="এখন বিশ্রামের সময়। প্রথম কাজ "+b(T[0].time)+"-এ: "+T[0].title}
+  else nx.textContent="আজকের জন্য কোনো কাজ নেই।";
+
+  var wd=$("weeks");if(wd.dataset.w==String(wk)&&wd.children.length)return;wd.dataset.w=wk;wd.innerHTML="";
   W.forEach(function(x,i){var d=document.createElement("details");if(i+1==wk)d.className="cur";
     d.innerHTML='<summary><span class="lv">'+x[0]+'</span>সপ্তাহ '+b(i+1)+'</summary><p>'+x[1]+'</p>';wd.appendChild(d)});
 }
-var sd=document.getElementById("sd");sd.value=S.start;
-sd.onchange=function(){if(sd.value){S.start=sd.value;sv(S);try{Android.setStart(S.start)}catch(e){}render()}};try{Android.setStart(S.start)}catch(e){}
-render();setInterval(render,30000);
+
+/* ---- সম্পাদনা / নতুন কাজ ---- */
+var editing=null,delArm=false;
+function openDlg(t){
+  editing=t;delArm=false;
+  $("dt").textContent=t?"কাজ সম্পাদনা":"নতুন কাজ";
+  $("ft").value=t?t.time:"08:00";$("fn").value=t?t.title:"";$("fd").value=t?(t.desc||""):"";
+  $("fa").checked=t?t.on!==false:true;
+  $("fe").textContent="";$("fdel").style.display=t?"":"none";$("fdel").textContent="মুছুন";
+  $("ov").hidden=false;
+}
+function closeDlg(){$("ov").hidden=true;editing=null}
+$("fx").onclick=closeDlg;
+$("ov").onclick=function(e){if(e.target===$("ov"))closeDlg()};
+$("fs").onclick=function(){
+  var tm=$("ft").value,ti=$("fn").value.trim();
+  if(!/^\d{2}:\d{2}$/.test(tm)){$("fe").textContent="সঠিক সময় দিন।";return}
+  if(!ti){$("fe").textContent="কাজের নাম লিখুন।";return}
+  if(editing){editing.time=tm;editing.title=ti;editing.desc=$("fd").value.trim();editing.on=$("fa").checked}
+  else{
+    var id=0;S.tasks.forEach(function(x){if(x.id>=id)id=x.id+1});if(id<D.length)id=Math.max(id,D.length);
+    S.tasks.push({id:id,time:tm,title:ti,desc:$("fd").value.trim(),on:$("fa").checked,wk:false})}
+  S.custom=true;sortT();sv();push();closeDlg();render();
+};
+$("fdel").onclick=function(){
+  if(!delArm){delArm=true;$("fdel").textContent="নিশ্চিত? আবার চাপুন";return}
+  S.tasks=S.tasks.filter(function(x){return x!==editing});
+  S.custom=true;sv();push();closeDlg();render();
+};
+$("add").onclick=function(){openDlg(null)};
+
+/* ---- ডিফল্টে ফেরা (দুইবার চাপতে হয়) ---- */
+var rArm=0;
+$("rst").onclick=function(){
+  if(!rArm){rArm=1;$("rst").textContent="নিশ্চিত? আবার চাপুন";$("rst").className="btn dng";
+    setTimeout(function(){rArm=0;$("rst").textContent="ডিফল্ট রুটিনে ফিরুন";$("rst").className="btn"},4000);return}
+  rArm=0;S.tasks=defTasks();S.custom=false;sortT();sv();push();
+  $("rst").textContent="ডিফল্ট রুটিনে ফিরুন";$("rst").className="btn";render();
+};
+
+/* ---- সব অ্যালার্ম চালু/বন্ধ ---- */
+$("al").onclick=function(){S.alarm=!S.alarm;sv();push();render()};
+
+var sd=$("sd");sd.value=S.start;
+sd.onchange=function(){if(sd.value){S.start=sd.value;sv();push();render()}};
+sv();push();render();setInterval(render,30000);
 </script></body></html>
